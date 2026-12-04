@@ -9,7 +9,8 @@ interface ApplyModalProps {
 }
 
 export default function ApplyModal({ job, onClose }: ApplyModalProps) {
-  const [name, setName] = useState('')
+  const [firstName, setFirstName] = useState('')
+  const [lastName, setLastName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
   const [expectedSalary, setExpectedSalary] = useState('')
@@ -74,8 +75,16 @@ export default function ApplyModal({ job, onClose }: ApplyModalProps) {
     fileInputRef.current?.click()
   }
 
+  const fullName = `${firstName.trim()} ${lastName.trim()}`.trim()
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    const trimmedFirst = firstName.trim()
+    const trimmedLast = lastName.trim()
+    if (!trimmedFirst || !trimmedLast) {
+      setError('Please enter both your first name and last name.')
+      return
+    }
     if (!cvFile) {
       setError('Please upload your Resume/CV to apply.')
       return
@@ -87,7 +96,9 @@ export default function ApplyModal({ job, onClose }: ApplyModalProps) {
     const recaptchaToken = await getRecaptchaToken('job_application')
 
     const formData = new FormData()
-    formData.append('name', name)
+    formData.append('first_name', trimmedFirst)
+    formData.append('last_name', trimmedLast)
+    formData.append('name', `${trimmedFirst} ${trimmedLast}`)
     formData.append('email', email)
     formData.append('phone', phone)
     formData.append('expected_salary', expectedSalary)
@@ -159,7 +170,7 @@ export default function ApplyModal({ job, onClose }: ApplyModalProps) {
                 </div>
                 <h4 className="font-display font-semibold text-white text-2xl mb-3">Application Submitted!</h4>
                 <p className="text-white/60 text-sm max-w-sm mx-auto mb-8">
-                  Thank you for applying, {name}. Our recruitment team will review your CV for the {job.title} role and contact you shortly.
+                  Thank you for applying, {fullName}. Our recruitment team will review your CV for the {job.title} role and contact you shortly.
                 </p>
                 <button onClick={onClose} className="btn-primary">
                   Close Window
@@ -174,16 +185,30 @@ export default function ApplyModal({ job, onClose }: ApplyModalProps) {
                 )}
 
                 <div className="space-y-4">
-                  <div className="space-y-2">
-                    <label className="text-white/80 text-xs font-bold block">Full Name <span className="text-rose-500">*</span></label>
-                    <input
-                      type="text"
-                      required
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="Enter your full name"
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-white/30 transition-colors"
-                    />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <label className="text-white/80 text-xs font-bold block">First Name <span className="text-rose-500">*</span></label>
+                      <input
+                        type="text"
+                        required
+                        value={firstName}
+                        onChange={(e) => setFirstName(e.target.value)}
+                        placeholder="Enter your first name"
+                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-white/30 transition-colors"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <label className="text-white/80 text-xs font-bold block">Last Name <span className="text-rose-500">*</span></label>
+                      <input
+                        type="text"
+                        required
+                        value={lastName}
+                        onChange={(e) => setLastName(e.target.value)}
+                        placeholder="Enter your last name"
+                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-white/30 transition-colors"
+                      />
+                    </div>
                   </div>
 
                   <div className="space-y-2">

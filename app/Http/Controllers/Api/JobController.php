@@ -48,7 +48,9 @@ class JobController extends Controller
         }
 
         $validated = $request->validate([
-            'name'            => 'required|string|max:255',
+            'first_name'      => 'required_without:name|nullable|string|max:125',
+            'last_name'       => 'required_without:name|nullable|string|max:125',
+            'name'            => 'required_without_all:first_name,last_name|nullable|string|max:255',
             'email'           => 'required|email|max:255',
             'phone'           => 'required|string|max:50',
             'expected_salary' => 'required|string|max:255',
@@ -57,12 +59,19 @@ class JobController extends Controller
             'cv'              => 'required|file|mimes:pdf,doc,docx|max:10240', // Max 10MB CV upload
         ]);
 
+        $firstName = trim((string) ($validated['first_name'] ?? ''));
+        $lastName = trim((string) ($validated['last_name'] ?? ''));
+        $fullName = trim($firstName . ' ' . $lastName);
+        if ($fullName === '') {
+            $fullName = trim((string) ($validated['name'] ?? ''));
+        }
+
         $cvPath = null;
         if ($request->hasFile('cv')) {
             $file = $request->file('cv');
             if ($file && $file->isValid()) {
                 $extension = strtolower($file->getClientOriginalExtension()) ?: 'pdf';
-                $sanitizedName = preg_replace('/[^A-Za-z0-9_-]/', '_', $validated['name']);
+                $sanitizedName = preg_replace('/[^A-Za-z0-9_-]/', '_', $fullName);
                 $filename = time() . '_' . $sanitizedName . '_CV.' . $extension;
 
                 $contents = file_get_contents($file->getRealPath());
@@ -90,7 +99,7 @@ class JobController extends Controller
 
         $application = JobApplication::create([
             'job_id'          => $job->id,
-            'name'            => $validated['name'],
+            'name'            => $fullName,
             'email'           => $validated['email'],
             'phone'           => $validated['phone'],
             'expected_salary' => $validated['expected_salary'],
