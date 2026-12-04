@@ -8,6 +8,10 @@ export function resolveImageUrl(url?: string): string {
   if (!url) return ''
   let cleanUrl = url.trim()
 
+  if (cleanUrl.startsWith('data:') || cleanUrl.startsWith('blob:')) {
+    return cleanUrl
+  }
+
   if (cleanUrl.startsWith('http://') || cleanUrl.startsWith('https://')) {
     try {
       const parsed = new URL(cleanUrl)
